@@ -1,0 +1,100 @@
+{
+  "name": "prisma-ide",
+  "displayName": "Prisma AI",
+  "description": "Seu espaço de desenvolvimento com IA, feito para transformar ideias em código.",
+  "version": "0.1.0",
+  "publisher": "prisma-studio",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:prisma.chat"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "prisma",
+          "title": "Prisma",
+          "icon": "media/prisma.svg"
+        }
+      ]
+    },
+    "views": {
+      "prisma": [
+        {
+          "id": "prisma.chat",
+          "name": "Assistente",
+          "type": "webview"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "label": "Prisma Night",
+        "uiTheme": "vs-dark",
+        "path": "./media/prisma-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "prisma.newChat",
+        "title": "Prisma: Nova conversa"
+      },
+      {
+        "command": "prisma.askSelection",
+        "title": "Prisma: Perguntar sobre a seleção"
+      },
+      {
+        "command": "prisma.setApiKey",
+        "title": "Prisma: Configurar chave de API"
+      },
+      {
+        "command": "prisma.clearApiKey",
+        "title": "Prisma: Remover chave de API"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "prisma.askSelection",
+          "when": "editorHasSelection",
+          "group": "prisma@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Prisma AI",
+      "properties": {
+        "prisma.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "URL base de uma API compatível com OpenAI Chat Completions."
+        },
+        "prisma.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "Nome do modelo usado pelo assistente Prisma."
+        },
+        "prisma.systemPrompt": {
+          "type": "string",
+          "default": "Você é o Prisma, um assistente de programação claro, cuidadoso e colaborativo. Responda no idioma usado pela pessoa. Ao sugerir mudanças, explique o motivo e prefira exemplos concretos.",
+          "description": "Instrução inicial do assistente."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "typescript": "^5.5.3"
+  }
+}
