@@ -1,0 +1,79 @@
+name: Build Prisma for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - name: Check out Prisma
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check Prisma assistant types
+        run: node node_modules/@typescript/native/bin/tsc -p extensions/prisma-ai --noEmit
+
+      - name: Add Windows SDK SignTool to PATH
+        shell: pwsh
+        run: |
+          $sdkBin = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $signtool = Get-ChildItem $sdkBin -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $signtool) { throw "Windows SDK signtool.exe (x64) was not found under $sdkBin" }
+          $signtool.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          Write-Host "Using $($signtool.FullName)"
+
+      - name: Build Windows x64 package
+        run: npm run gulp vscode-win32-x64
+
+      - name: Verify Prisma assistant is packaged
+        shell: pwsh
+        run: |
+          $assistant = "..\VSCode-win32-x64\resources\app\extensions\prisma-ai"
+          foreach ($file in @("dist\extension.js", "media\prisma-theme.json", "media\chat.css", "media\chat.js")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $assistant $file))) { throw "Missing Prisma component: $file" }
+          }
+          $manifest = Get-Content (Join-Path $assistant "package.json") -Raw | ConvertFrom-Json
+          if (-not $manifest.contributes.viewsContainers.secondarySidebar) { throw "Prisma chat is not assigned to the right sidebar" }
+
+      - name: Add updater files required by installer
+        run: npm run gulp vscode-win32-x64-inno-updater
+
+      - name: Build Prisma user installer
+        run: npm run gulp vscode-win32-x64-user-setup
+
+      - name: Prepare installer artifact
+        shell: pwsh
+        run: |
+          $installer = ".build\win32-x64\user-setup\PrismaSetup.exe"
+          if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+            throw "Installer was not generated at $installer"
+          }
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          Move-Item -LiteralPath $installer -Destination artifacts\Prisma-Setup-x64.exe
+
+      - name: Upload Prisma package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prisma-Setup-Windows-x64
+          path: artifacts/Prisma-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 7
