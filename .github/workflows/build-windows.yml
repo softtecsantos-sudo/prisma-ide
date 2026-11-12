@@ -32,7 +32,7 @@ jobs:
       - name: Verify Prisma skills are present
         shell: pwsh
         run: |
-          $skills = @("prisma-design-web", "prisma-design-mobile", "prisma-design-desktop", "prisma-smart-assets", "prisma-smart-web-stack", "prisma-smart-build")
+          $skills = @("prisma-design-web", "prisma-design-mobile", "prisma-design-desktop", "prisma-smart-assets", "prisma-smart-web-stack", "prisma-smart-build", "prisma-smart-toolchains")
           foreach ($skill in $skills) {
             $file = "extensions/prisma-ai/skills/$skill/SKILL.md"
             if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing Prisma skill: $skill" }
@@ -62,7 +62,7 @@ jobs:
           foreach ($file in @("dist\extension.js", "media\prisma-theme.json", "media\chat.css", "media\chat.js")) {
             if (-not (Test-Path -LiteralPath (Join-Path $assistant $file))) { throw "Missing Prisma component: $file" }
           }
-          foreach ($skill in @("prisma-design-web", "prisma-design-mobile", "prisma-design-desktop", "prisma-smart-assets", "prisma-smart-web-stack", "prisma-smart-build")) {
+          foreach ($skill in @("prisma-design-web", "prisma-design-mobile", "prisma-design-desktop", "prisma-smart-assets", "prisma-smart-web-stack", "prisma-smart-build", "prisma-smart-toolchains")) {
             if (-not (Test-Path -LiteralPath (Join-Path $assistant "skills\$skill\SKILL.md"))) { throw "Missing packaged Prisma skill: $skill" }
           }
           $manifest = Get-Content (Join-Path $assistant "package.json") -Raw | ConvertFrom-Json

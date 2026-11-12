@@ -25,7 +25,8 @@ const SKILL_IDS = [
   'prisma-design-desktop',
   'prisma-smart-assets',
   'prisma-smart-web-stack',
-  'prisma-smart-build'
+  'prisma-smart-build',
+  'prisma-smart-toolchains'
 ] as const;
 
 type PrismaSkillId = typeof SKILL_IDS[number];
@@ -34,13 +35,15 @@ function selectSkills(text: string): PrismaSkillId[] {
   const selected = new Set<PrismaSkillId>();
   const web = /\b(site|website|web|landing page|p[aá]gina|portal|dashboard|react|vite|html|css|javascript)\b/i.test(text);
   const mobile = /\b(android|apk|aab|mobile|m[oó]vel|flutter|react native|ios)\b/i.test(text);
-  const desktop = /\b(windows|desktop|programa|aplicativo|execut[aá]vel|\.exe|wpf|winui|electron|tauri)\b/i.test(text);
+  const desktop = /\b(windows|desktop|para pc|no pc|execut[aá]vel|\.exe|wpf|winui|electron|tauri)\b/i.test(text)
+    || (!mobile && /\b(programa|aplicativo)\b/i.test(text));
   const build = /\b(compil|build|apk|aab|instalador|\.exe|distribui|gradle|sdk|dotnet|\.net)\b/i.test(text);
   const assets = /\b(visual|design|interface|layout|[ií]cone|[ií]cones|anima[cç][aã]o|lottie|gsap|motion|lucide|fluent|material)\b/i.test(text);
   if (web) { selected.add('prisma-design-web'); selected.add('prisma-smart-web-stack'); }
   if (mobile) selected.add('prisma-design-mobile');
   if (desktop) selected.add('prisma-design-desktop');
   if (build) selected.add('prisma-smart-build');
+  if (build || mobile || desktop) selected.add('prisma-smart-toolchains');
   if (assets && (web || mobile || desktop)) selected.add('prisma-smart-assets');
   return SKILL_IDS.filter(id => selected.has(id));
 }
