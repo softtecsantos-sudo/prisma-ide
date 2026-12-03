@@ -1,0 +1,114 @@
+{
+  "name": "prisma-ide",
+  "displayName": "Prisma AI",
+  "description": "Seu espaço de desenvolvimento com IA, feito para transformar ideias em código.",
+  "version": "0.2.0",
+  "publisher": "prisma-studio",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "O chat fica disponível em Modo restrito, mas o acesso aos arquivos exige confiar nesta pasta."
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:prisma.chat"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "prisma-assistant",
+          "title": "Prisma",
+          "icon": "media/prisma.svg"
+        }
+      ]
+    },
+    "views": {
+      "prisma-assistant": [
+        {
+          "id": "prisma.chat",
+          "name": "Assistente",
+          "type": "webview"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "label": "Prisma Night",
+        "uiTheme": "vs-dark",
+        "path": "./media/prisma-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "prisma.newChat",
+        "title": "Prisma: Nova conversa"
+      },
+      {
+        "command": "prisma.askSelection",
+        "title": "Prisma: Perguntar sobre a seleção"
+      },
+      {
+        "command": "prisma.setApiKey",
+        "title": "Prisma: Conectar OpenRouter"
+      },
+      {
+        "command": "prisma.clearApiKey",
+        "title": "Prisma: Remover chave de API"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "prisma.askSelection",
+          "when": "editorHasSelection",
+          "group": "prisma@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Prisma AI",
+      "properties": {
+        "prisma.apiBaseUrl": {
+          "type": "string",
+          "default": "https://openrouter.ai/api/v1",
+          "description": "URL da API OpenRouter compatível com OpenAI Chat Completions."
+        },
+        "prisma.model": {
+          "type": "string",
+          "default": "openrouter/free",
+          "description": "Modelo gratuito roteado pelo OpenRouter."
+        },
+        "prisma.systemPrompt": {
+          "type": "string",
+          "default": "Você é o Prisma, um assistente de programação claro, cuidadoso e colaborativo. Responda no idioma usado pela pessoa. Ao sugerir mudanças, explique o motivo e prefira exemplos concretos.",
+          "description": "Instrução inicial do assistente."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "workbench.colorTheme": "Prisma Night",
+      "workbench.startupEditor": "newUntitledFile",
+      "workbench.secondarySideBar.defaultVisibility": "visible",
+      "workbench.welcomePage.experimentalOnboarding": false,
+      "chat.disableAIFeatures": true
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "typescript": "^5.5.3"
+  }
+}
